@@ -23,5 +23,6 @@ void stack_push(Stack *stack, int value);
 int stack_pop(Stack *stack, int *out_value);
 int stack_peek(const Stack *stack, int *out_value);
 void stack_free(Stack *stack);
+int stack_move_top(Stack *from, Stack *to);
 
 #endif

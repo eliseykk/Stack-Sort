@@ -51,3 +51,16 @@ void stack_free(Stack *stack) {
         stack_pop(stack, &temp);
     }
 }
+
+int stack_move_top(Stack *from, Stack *to) {
+    if (stack_is_empty(from)) {
+        return STACK_ERR_EMPTY;
+    }
+    Node *node = from->top;
+    from->top = node->next;
+    node->next = to->top;
+    to->top = node;
+    to->size += 1;
+    from->size -= 1;
+    return STACK_OK;
+}

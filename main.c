@@ -3,9 +3,21 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <limits.h>
+#include <string.h>
+#include "sorts.h"
 #include "stack.h"
+#include "file_io.h"
 
-int main(void) {
+int main(int argc, char *argv[]) {
+    if (argc == 3 && strcmp(argv[1], "--file") == 0) {
+        return print_saved_result(argv[2]);
+    }
+
+    if (argc != 1) {
+        puts("Использование: lab3.exe [--file имя_файла]");
+        return 1;
+    }
+
     char line[256];
     if (!fgets(line, sizeof line, stdin)) {
         return 1;
@@ -61,4 +73,32 @@ int main(void) {
         return 1;
     }
 
+
+    stack_insertion_sort(&stack);
+
+    file = fopen("result.txt", "a");
+    if (file == NULL) {
+        puts("Не удалось открыть result.txt.");
+        stack_free(&stack);
+        return 1;
+    }
+
+    int value;
+    while (stack_pop(&stack, &value) == STACK_OK) {
+        char separator = stack_is_empty(&stack) ? '\n' : ' ';
+
+        if (fprintf(file, "%d%c", value, separator) < 0) {
+            puts("Не удалось сохранить отсортированный ряд.");
+            fclose(file);
+            stack_free(&stack);
+            return 1;
+        }
+    }
+
+    if (fclose(file) == EOF) {
+        puts("Не удалось закрыть result.txt после записи.");
+        return 1;
+    }
+
+    return 0;
 }
