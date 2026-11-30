@@ -1,0 +1,53 @@
+#include "stack.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+void stack_init(Stack *stack) {
+    stack->top = NULL;
+    stack->size = 0;
+}
+
+int stack_is_empty(const Stack *stack) {
+    return stack->top == NULL;
+}
+
+void stack_push(Stack *stack, int value) {
+    Node *node = malloc(sizeof(Node));
+    if (node != NULL) {
+        node->value = value;
+        node->next = stack->top;
+        stack->top = node;
+        stack->size += 1;
+    }
+}
+
+int stack_pop(Stack *stack, int *out_value) {
+    if (stack_is_empty(stack)) {
+        return STACK_ERR_EMPTY;
+    }
+
+    Node *node = stack->top;
+    int value = node->value;
+    stack->top = node->next;
+    free(node);
+    stack->size -= 1;
+    *out_value = value;
+
+    return STACK_OK;
+}
+
+int stack_peek(const Stack *stack, int *out_value) {
+        if (stack_is_empty(stack)) {
+        return STACK_ERR_EMPTY;
+    }
+
+    *out_value = stack->top->value;
+    return STACK_OK;
+}
+
+void stack_free(Stack *stack) {
+    int temp;
+    while (!stack_is_empty(stack)) {
+        stack_pop(stack, &temp);
+    }
+}
