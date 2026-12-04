@@ -1,6 +1,7 @@
 #include "stack.h"
 #include <stddef.h>
 #include <stdlib.h>
+#include <limits.h>
 
 void stack_init(Stack *stack) {
     stack->top = NULL;
@@ -11,14 +12,21 @@ int stack_is_empty(const Stack *stack) {
     return stack->top == NULL;
 }
 
-void stack_push(Stack *stack, int value) {
-    Node *node = malloc(sizeof(Node));
-    if (node != NULL) {
-        node->value = value;
-        node->next = stack->top;
-        stack->top = node;
-        stack->size += 1;
+int stack_push(Stack *stack, int value) {
+    if (stack->size == INT_MAX) {
+        return STACK_ERR_MEMORY;
     }
+
+    Node *node = malloc(sizeof *node);
+    if (node == NULL) {
+        return STACK_ERR_MEMORY;
+    }
+
+    node->value = value;
+    node->next = stack->top;
+    stack->top = node;
+    stack->size++;
+    return STACK_OK;
 }
 
 int stack_pop(Stack *stack, int *out_value) {

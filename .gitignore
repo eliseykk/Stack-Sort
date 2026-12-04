@@ -1,1 +1,6 @@
-result.txt
+/result.txt
+*.exe
+*.o
+*.d
+/lab3
+/benchmark
