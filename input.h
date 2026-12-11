@@ -10,6 +10,7 @@ enum {
 
 int read_line(FILE *stream, char **line);
 int parse_stack(const char *line, Stack *stack);
+int parse_students(char *line, Stack *stack);
 const char *input_error(int status);
 
 #endif

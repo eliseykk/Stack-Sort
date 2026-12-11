@@ -10,8 +10,9 @@ int main(int argc, char *argv[]) {
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         return print_saved_result(argv[2]);
     }
-    if (argc != 1) {
-        puts("Использование: lab3 [--file имя_файла]");
+    int students_mode = argc == 2 && strcmp(argv[1], "--students") == 0;
+    if (argc != 1 && !students_mode) {
+        puts("Использование: lab3 [--students | --file имя_файла]");
         return 1;
     }
 
@@ -28,20 +29,41 @@ int main(int argc, char *argv[]) {
 
         Stack stack;
         stack_init(&stack);
-        status = parse_stack(line, &stack);
+        if (students_mode) {
+            char *copy = malloc(strlen(line) + 1);
+            if (copy == NULL) {
+                status = INPUT_MEMORY;
+            } else {
+                strcpy(copy, line);
+                status = parse_students(copy, &stack);
+                free(copy);
+            }
+        } else {
+            status = parse_stack(line, &stack);
+        }
         if (status != INPUT_OK) {
-            puts(input_error(status));
+            if (students_mode && status == INPUT_INVALID) {
+                puts("Ожидались пары «Фамилия Имя».");
+            } else if (students_mode && status == INPUT_RANGE) {
+                puts("Фамилия или имя занимает больше 63 байтов.");
+            } else {
+                puts(input_error(status));
+            }
             stack_free(&stack);
             free(line);
             return 1;
         }
 
-        stack_insertion_sort(&stack);
-        int failed = save_result("result.txt", line, &stack);
+        stack_insertion_sort(&stack, students_mode);
+        int failed = save_result("result.txt", line, &stack, students_mode);
+        if (failed) {
+            puts("Не удалось сохранить result.txt.");
+        } else {
+            failed = write_sorted_row(stdout, &stack, students_mode);
+        }
         stack_free(&stack);
         free(line);
         if (failed) {
-            puts("Не удалось сохранить result.txt.");
             return 1;
         }
 

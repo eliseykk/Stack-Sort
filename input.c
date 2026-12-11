@@ -5,6 +5,7 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 int read_line(FILE *stream, char **line) {
     size_t size = 0;
@@ -68,12 +69,48 @@ int parse_stack(const char *line, Stack *stack) {
         if (errno == ERANGE || value < INT_MIN || value > INT_MAX) {
             return INPUT_RANGE;
         }
-        if (stack_push(stack, (int)value) != STACK_OK) {
+        Value item;
+        item.number = (int)value;
+        if (stack_push(stack, item) != STACK_OK) {
             return INPUT_MEMORY;
         }
         p = end;
     }
     return stack_is_empty(stack) ? INPUT_INVALID : INPUT_OK;
+}
+
+int parse_students(char *line, Stack *stack) {
+    const char *spaces = " \t\r\n\v\f";
+    char *surname = strtok(line, spaces);
+
+    if (surname == NULL) {
+        return INPUT_INVALID;
+    }
+
+    while (surname != NULL) {
+        char *name = strtok(NULL, spaces);
+        if (name == NULL) {
+            return INPUT_INVALID;
+        }
+
+        Value item = {0};
+
+        if (strlen(surname) >= sizeof item.student.surname ||
+            strlen(name) >= sizeof item.student.name) {
+            return INPUT_RANGE;
+        }
+
+        strcpy(item.student.surname, surname);
+        strcpy(item.student.name, name);
+
+        if (stack_push(stack, item) != STACK_OK) {
+            return INPUT_MEMORY;
+        }
+
+        surname = strtok(NULL, spaces);
+    }
+
+    return INPUT_OK;
 }
 
 const char *input_error(int status) {

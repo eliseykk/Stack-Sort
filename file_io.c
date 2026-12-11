@@ -32,19 +32,33 @@ int print_saved_result(const char *filename) {
     return 0;
 }
 
-int save_result(const char *filename, const char *line, const Stack *sorted) {
+int write_sorted_row(FILE *stream, const Stack *sorted, int students_mode) {
+    for (const Node *node = sorted->top; node; node = node->next) {
+        char separator = node->next ? ' ' : '\n';
+        int written;
+        if (students_mode) {
+            written = fprintf(stream, "%s %s%c",
+                              node->value.student.surname,
+                              node->value.student.name, separator);
+        } else {
+            written = fprintf(stream, "%d%c", node->value.number, separator);
+        }
+        if (written < 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int save_result(const char *filename, const char *line,
+                const Stack *sorted, int students_mode) {
     FILE *file = fopen(filename, "w");
     if (file == NULL) {
         return 1;
     }
 
-    int failed = fputs(line, file) == EOF || fputc('\n', file) == EOF;
-    for (const Node *node = sorted->top; node && !failed; node = node->next) {
-        char separator = node->next ? ' ' : '\n';
-        failed = fprintf(file, "%d%c", node->value, separator) < 0;
-    }
-
+    int failed = fputs(line, file) == EOF || fputc('\n', file) == EOF ||
+                 write_sorted_row(file, sorted, students_mode);
     int close_result = fclose(file);
     return failed || close_result == EOF;
 }
-

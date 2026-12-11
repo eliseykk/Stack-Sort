@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
+#include <time.h>
 #include "input.h"
 #include "sorts.h"
 
@@ -40,20 +40,15 @@ int benchmark_file(int count) {
         return 1;
     }
 
-    LARGE_INTEGER frequency, start, end;
-    QueryPerformanceFrequency(&frequency);
+    clock_t start = clock();
+    stack_insertion_sort(&insertion, 0);
+    clock_t after_insertion = clock();
 
-    QueryPerformanceCounter(&start);
-    stack_insertion_sort(&insertion);
-    QueryPerformanceCounter(&end);
-    double insertion_ms = 1000.0 * (end.QuadPart - start.QuadPart)
-                        / frequency.QuadPart;
+    stack_merge_sort(&merge, 0);
+    clock_t after_merge = clock();
 
-    QueryPerformanceCounter(&start);
-    stack_merge_sort(&merge);
-    QueryPerformanceCounter(&end);
-    double merge_ms = 1000.0 * (end.QuadPart - start.QuadPart)
-                    / frequency.QuadPart;
+    double insertion_ms = 1000.0 * (after_insertion - start) / CLOCKS_PER_SEC;
+    double merge_ms = 1000.0 * (after_merge - after_insertion) / CLOCKS_PER_SEC;
 
     printf("%d | %.3f | %.3f\n", count, insertion_ms, merge_ms);
 

@@ -12,7 +12,7 @@ int stack_is_empty(const Stack *stack) {
     return stack->top == NULL;
 }
 
-int stack_push(Stack *stack, int value) {
+int stack_push(Stack *stack, Value value) {
     if (stack->size == INT_MAX) {
         return STACK_ERR_MEMORY;
     }
@@ -29,13 +29,13 @@ int stack_push(Stack *stack, int value) {
     return STACK_OK;
 }
 
-int stack_pop(Stack *stack, int *out_value) {
+int stack_pop(Stack *stack, Value *out_value) {
     if (stack_is_empty(stack)) {
         return STACK_ERR_EMPTY;
     }
 
     Node *node = stack->top;
-    int value = node->value;
+    Value value = node->value;
     stack->top = node->next;
     free(node);
     stack->size -= 1;
@@ -44,7 +44,7 @@ int stack_pop(Stack *stack, int *out_value) {
     return STACK_OK;
 }
 
-int stack_peek(const Stack *stack, int *out_value) {
+int stack_peek(const Stack *stack, Value *out_value) {
         if (stack_is_empty(stack)) {
         return STACK_ERR_EMPTY;
     }
@@ -54,7 +54,7 @@ int stack_peek(const Stack *stack, int *out_value) {
 }
 
 void stack_free(Stack *stack) {
-    int temp;
+    Value temp;
     while (!stack_is_empty(stack)) {
         stack_pop(stack, &temp);
     }
